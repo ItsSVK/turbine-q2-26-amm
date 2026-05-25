@@ -6,7 +6,7 @@ resolution = true
 skip-lint = false
 
 [programs.localnet]
-turbine_q2_26_amm = "CqDBkEyj3SprMpTc1eDXdhhYYPuFZpgDVGiRRkyT1aLV"
+turbine_q2_26_amm = "FaVPh3ms8neZoFjHHueM7EyD3VEmsD1dhAT7EFfeWpbs"
 
 [provider]
 cluster = "localnet"
