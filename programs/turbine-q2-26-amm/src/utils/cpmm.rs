@@ -89,7 +89,32 @@ pub struct CMM {
     pub fee: u16,
 }
 
+fn integer_sqrt(n: u128) -> u64 {
+    if n == 0 {
+        return 0;
+    }
+    let mut x: u128 = n;
+    let mut y: u128 = (x + 1) / 2;
+    while y < x {
+        x = y;
+        y = (x + n / x) / 2;
+    }
+    x.min(u64::MAX as u128) as u64
+}
+
 impl CMM {
+    pub fn initial_liquidity(a: u64, b: u64) -> Result<u64, CurveError> {
+        let product = (a as u128)
+            .checked_mul(b as u128)
+            .ok_or(CurveError::Overflow)?;
+        let lp = integer_sqrt(product);
+        if lp == 0 {
+            Err(CurveError::ZeroBalance)
+        } else {
+            Ok(lp)
+        }
+    }
+
     pub fn initialize_cmm(a: u64, b: u64, fee: u16) -> Result<CMM, CurveError> {
         assert_non_zero!([a, b]);
         if fee >= MAX_FEE_BASIS_POINTS {

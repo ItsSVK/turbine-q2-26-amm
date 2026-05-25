@@ -20,6 +20,7 @@ pub struct Init<'info> {
     pub initializer: Signer<'info>,
 
     #[account(
+        constraint = mint_a.key() < mint_b.key() @ AmmError::InvalidMintOrder,
         mint::token_program = token_program
     )]
     pub mint_a: Box<InterfaceAccount<'info, Mint>>,

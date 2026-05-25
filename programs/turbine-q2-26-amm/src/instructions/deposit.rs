@@ -100,9 +100,10 @@ impl<'info> Deposit<'info> {
             self.position.fee_growth_snapshot_b = self.config.fee_growth_b;
         }
 
-        let (x, y) = if self.config.total_liquidity == 0 {
+        let (x, y, lp) = if self.config.total_liquidity == 0 {
             require!(max_a > 0 && max_b > 0, AmmError::InvalidAmount);
-            (max_a, max_b)
+            let lp = CMM::initial_liquidity(max_a, max_b).map_err(AmmError::from)?;
+            (max_a, max_b, lp)
         } else {
             let amounts = CMM::deposit(
                 self.config.reserve_a,
@@ -117,8 +118,9 @@ impl<'info> Deposit<'info> {
                 amounts.x <= max_a && amounts.y <= max_b,
                 AmmError::SlippageExceeded
             );
+            require!(amounts.x > 0 && amounts.y > 0, AmmError::InvalidAmount);
 
-            (amounts.x, amounts.y)
+            (amounts.x, amounts.y, amount)
         };
 
         self.deposit_token(Side::A, x)?;
@@ -139,13 +141,13 @@ impl<'info> Deposit<'info> {
         self.config.total_liquidity = self
             .config
             .total_liquidity
-            .checked_add(amount)
+            .checked_add(lp)
             .ok_or(error!(AmmError::MathOverflow))?;
 
         self.position.liquidity = self
             .position
             .liquidity
-            .checked_add(amount)
+            .checked_add(lp)
             .ok_or(error!(AmmError::MathOverflow))?;
 
         Ok(())
