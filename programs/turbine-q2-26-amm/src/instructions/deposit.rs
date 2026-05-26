@@ -82,7 +82,6 @@ impl<'info> Deposit<'info> {
         bumps: DepositBumps,
     ) -> Result<()> {
         require!(!self.config.locked, AmmError::PoolLocked);
-        require!(amount > 0, AmmError::InvalidAmount);
 
         if self.position.liquidity > 0 {
             require_keys_eq!(
@@ -105,6 +104,7 @@ impl<'info> Deposit<'info> {
             let lp = CMM::initial_liquidity(max_a, max_b).map_err(AmmError::from)?;
             (max_a, max_b, lp)
         } else {
+            require!(amount > 0, AmmError::InvalidAmount);
             let amounts = CMM::deposit(
                 self.config.reserve_a,
                 self.config.reserve_b,
