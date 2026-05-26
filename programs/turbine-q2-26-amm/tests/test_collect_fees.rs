@@ -68,10 +68,7 @@ fn test_collect_fees_increases_user_balance() {
     let user_a_ata = spl_associated_token_account_interface::address::get_associated_token_address(
         &payer.pubkey(), &mint_a,
     );
-    let user_b_ata = spl_associated_token_account_interface::address::get_associated_token_address(
-        &payer.pubkey(), &mint_b,
-    );
-    // Ensure user output ATAs exist (B may not if only AtoB swaps happened)
+    // Ensure user output ATA for B exists (only AtoB swaps happened so it may not exist yet)
     create_token_account(&mut ctx.svm, &payer, &mint_b, &payer.pubkey(), 0);
 
     let before_a = token_balance(&ctx.svm, &user_a_ata);
